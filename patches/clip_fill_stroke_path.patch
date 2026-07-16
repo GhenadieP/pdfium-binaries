@@ -1,0 +1,19 @@
+diff --git a/core/fxge/cfx_renderdevice.cpp b/core/fxge/cfx_renderdevice.cpp
+index c5a7d08af..0573b48fc 100644
+--- a/core/fxge/cfx_renderdevice.cpp
++++ b/core/fxge/cfx_renderdevice.cpp
+@@ -856,6 +856,14 @@ bool CFX_RenderDevice::DrawFillStrokePath(
+     return false;
+   }
+ 
++  // This fallback renders into a temporary bitmap and backdrop sized from the
++  // path bounds. Near-parallel stroke tangents can produce a pathological
++  // bound, so restrict both allocations to the device clip. Pixels outside
++  // that clip cannot contribute to the requested tile or render region.
++  rect.Intersect(GetClipBox());
++  if (rect.IsEmpty()) {
++    return true;
++  }
+   auto bitmap = pdfium::MakeRetain<CFX_DIBitmap>();
+   auto backdrop = pdfium::MakeRetain<CFX_DIBitmap>();
+   if (!CreateCompatibleBitmap(bitmap, rect.Width(), rect.Height())) {

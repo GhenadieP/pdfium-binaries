@@ -27,6 +27,7 @@ esac
 
 apply_patch "$PATCHES/public_headers.patch"
 apply_patch "$PATCHES/clang_rt.patch" build
+apply_patch "$PATCHES/clip_fill_stroke_path.patch"
 
 [ "$ENABLE_V8" == "true" ] && apply_patch "$PATCHES/v8/pdfium.patch"
 
@@ -37,6 +38,7 @@ case "$OS" in
 
   ios)
     apply_patch "$PATCHES/ios/pdfium.patch"
+    apply_patch "$PATCHES/ios/libjpeg_turbo.patch" third_party/libjpeg_turbo
     [ "$ENABLE_V8" == "true" ] && apply_patch "$PATCHES/ios/v8.patch" v8
     ;;
 
