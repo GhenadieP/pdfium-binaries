@@ -31,7 +31,7 @@ on:
         required: false
         default: false
       nuget:
-        description: Publish on nuget.org
+        description: Publish on nuget.org (disabled with Windows builds)
         type: boolean
         required: false
         default: false
@@ -270,6 +270,7 @@ jobs:
 
   linux_arm:
     name: Linux ARM
+    if: false # Build all only targets Linux ARM64 and x64
     uses: ./.github/workflows/build.yml
     with:
       branch: ${{ github.event.inputs.branch }}
@@ -318,6 +319,7 @@ jobs:
 
   linux_mipsel:
     name: Linux mipsel
+    if: false # Build all only targets Linux ARM64 and x64
     uses: ./.github/workflows/build.yml
     with:
       branch: ${{ github.event.inputs.branch }}
@@ -329,6 +331,7 @@ jobs:
 
   linux_mips64el:
     name: Linux mips64el
+    if: false # Build all only targets Linux ARM64 and x64
     uses: ./.github/workflows/build.yml
     with:
       branch: ${{ github.event.inputs.branch }}
@@ -340,6 +343,7 @@ jobs:
 
   linux_ppc64:
     name: Linux ppc64
+    if: false # Build all only targets Linux ARM64 and x64
     uses: ./.github/workflows/build.yml
     with:
       branch: ${{ github.event.inputs.branch }}
@@ -375,6 +379,7 @@ jobs:
 
   linux_x86:
     name: Linux x86
+    if: false # Build all only targets Linux ARM64 and x64
     uses: ./.github/workflows/build.yml
     with:
       branch: ${{ github.event.inputs.branch }}
@@ -399,6 +404,7 @@ jobs:
 
   linux_musl_arm64:
     name: Linux musl ARM64
+    if: false # Build all only targets standard Linux ARM64 and x64
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:
@@ -412,6 +418,7 @@ jobs:
 
   linux_musl_x64:
     name: Linux musl x64
+    if: false # Build all only targets standard Linux ARM64 and x64
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:
@@ -425,6 +432,7 @@ jobs:
 
   linux_musl_x86:
     name: Linux musl x86
+    if: false # Build all only targets Linux ARM64 and x64
     uses: ./.github/workflows/build.yml
     secrets: inherit
     with:
@@ -486,6 +494,7 @@ jobs:
 
   win_arm64:
     name: Windows ARM64
+    if: false # Windows variants are intentionally disabled in Build all
     uses: ./.github/workflows/build.yml
     with:
       branch: ${{ github.event.inputs.branch }}
@@ -510,6 +519,7 @@ jobs:
 
   win_x64:
     name: Windows x64
+    if: false # Windows variants are intentionally disabled in Build all
     uses: ./.github/workflows/build.yml
     with:
       branch: ${{ github.event.inputs.branch }}
@@ -534,6 +544,7 @@ jobs:
 
   win_x86:
     name: Windows x86
+    if: false # Windows variants are intentionally disabled in Build all
     uses: ./.github/workflows/build.yml
     with:
       branch: ${{ github.event.inputs.branch }}
@@ -558,6 +569,7 @@ jobs:
 
   wasm:
     name: WASM
+    if: false # WASM is intentionally disabled in Build all
     uses: ./.github/workflows/build.yml
     with:
       branch: ${{ github.event.inputs.branch }}
@@ -590,6 +602,7 @@ jobs:
 
   nuget:
     name: Build NuGet packages
+    if: false # NuGet packaging requires the disabled Windows artifacts
     runs-on: windows-latest
     needs:
       - android_arm
@@ -601,13 +614,8 @@ jobs:
       - ios_device_arm64
       - ios_simulator_arm64
       - ios_simulator_x64
-      - linux_arm
       - linux_arm64
       - linux_x64
-      - linux_x86
-      - linux_musl_arm64
-      - linux_musl_x64
-      - linux_musl_x86
       - mac_arm64
       - mac_x64
       - wasm
@@ -663,11 +671,8 @@ jobs:
     needs:
       - linux_arm64
       - linux_x64
-      - linux_ppc64
       - mac_arm64
       - mac_x64
-      - win_arm64
-      - win_x64
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -696,16 +701,10 @@ jobs:
         run: ./conda-build.sh linux-64 pdfium-linux-x64
       - name: Build for linux-aarch64
         run: ./conda-build.sh linux-aarch64 pdfium-linux-arm64
-      - name: Build for linux-ppc64le
-        run: ./conda-build.sh linux-ppc64le pdfium-linux-ppc64
       - name: Build for osx-arm64
         run: ./conda-build.sh osx-arm64 pdfium-mac-arm64
       - name: Build for osx-64
         run: ./conda-build.sh osx-64 pdfium-mac-x64
-      - name: Build for win-64
-        run: ./conda-build.sh win-64 pdfium-win-x64
-      - name: Build for win-arm64
-        run: ./conda-build.sh win-arm64 pdfium-win-arm64
       - name: Upload artifact
         uses: actions/upload-artifact@v6
         with:
@@ -739,23 +738,11 @@ jobs:
       - ios_catalyst_x64
       - ios_device_arm64
       - ios_simulator_x64
-      - linux_arm
       - linux_arm64
-      - linux_musl_arm64
-      - linux_musl_x64
-      - linux_musl_x86
-      - linux_mipsel
-      - linux_mips64el
-      - linux_ppc64
       - linux_x64
-      - linux_x86
       - mac_arm64
       - mac_univ
       - mac_x64
-      - wasm
-      - win_arm64
-      - win_x64
-      - win_x86
     permissions:
       contents: write # to create releases
       id-token: write # to attest build provenance
